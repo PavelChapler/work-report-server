@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход</title>
+  <style>
+    body { font-family: system-ui, "Segoe UI", sans-serif;
+           max-width: 360px; margin: 64px auto; padding: 16px; }
+    h1 { font-size: 1.2rem; }
+    input { width: 100%; padding: 12px; font-size: 16px; margin-top: 8px;
+            border: 1px solid #999; border-radius: 8px; }
+    button { width: 100%; padding: 14px; font-size: 16px; margin-top: 14px;
+             border: 0; border-radius: 8px; background: #2563eb; color: #fff;
+             font-weight: 600; cursor: pointer; }
+    .err { color: #991b1b; background: #fee2e2; padding: 10px;
+           border-radius: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Вход в сервис отчётов</h1>
+  <form method="post" action="/login">
+    <label for="password">Пароль</label>
+    <input type="password" id="password" name="password" autofocus required>
+    <button type="submit">Войти</button>
+  </form>
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+</body>
+</html>

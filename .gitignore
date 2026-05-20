@@ -1,0 +1,21 @@
+# secrets / config
+.env
+
+# runtime data
+data/
+output/
+*.db
+*.sqlite3
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# editors / os
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

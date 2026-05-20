@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Предпросмотр отчёта{% endblock %}
+{% block content %}
+  <h1>Предпросмотр — {{ display_date }}</h1>
+
+  {% if result.errors %}
+    <div class="box err">
+      <strong>Ошибки (генерация заблокирована):</strong>
+      <ul>{% for e in result.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  {% if result.warnings %}
+    <div class="box warn">
+      <strong>Предупреждения:</strong>
+      <ul>{% for w in result.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  {% if review.has_remarks %}
+    <div class="box info">
+      <strong>Проверка формулировок:</strong>
+      <ul>
+        {% for s in review.suggestions %}
+          <li>«{{ s.original }}» → <em>{{ s.suggestion }}</em> — {{ s.reason }}</li>
+        {% endfor %}
+      </ul>
+      <p class="muted">Текст не меняется автоматически. Применение замен — этап 2.</p>
+    </div>
+  {% endif %}
+
+  {% if result.entries %}
+  <h2>Строки отчёта</h2>
+  <table>
+    <thead>
+      <tr><th>№</th><th>Деятельность</th><th>Начало</th><th>Окончание</th>
+          <th>Длительность</th><th>Прим.</th></tr>
+    </thead>
+    <tbody>
+      {% for e in result.entries %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ e.desc }}</td>
+        <td>{{ hhmm(e.start_min) }}</td>
+        <td>{{ hhmm(e.end_min) }}</td>
+        <td>{{ hms(e.duration_min) }}</td>
+        <td>{{ 'обед' if e.is_lunch else '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Итоги</h2>
+  <table>
+    <tr><th>Рабочее время без обеда</th><td>{{ hms(result.work_minutes) }}</td></tr>
+    <tr><th>Обед</th><td>{{ hms(result.lunch_minutes) }}</td></tr>
+    <tr><th>Рабочий день (с обедом)</th><td>{{ hms(result.span_minutes) }}</td></tr>
+    <tr><th>Переработка</th><td>{{ hms(result.overtime_minutes) }}</td></tr>
+  </table>
+  {% endif %}
+
+  {% if result.can_generate %}
+    <form method="post" action="/generate">
+      <input type="hidden" name="report_date" value="{{ report_date }}">
+      <textarea name="raw_text" hidden>{{ raw_text }}</textarea>
+      <button type="submit" class="secondary">⬇ Скачать DOCX</button>
+    </form>
+
+    <form method="post" action="/queue-send">
+      <input type="hidden" name="report_date" value="{{ report_date }}">
+      <textarea name="raw_text" hidden>{{ raw_text }}</textarea>
+      <button type="submit">📨 Сформировать и поставить на отправку</button>
+    </form>
+  {% else %}
+    <div class="box err">Исправьте ошибки, чтобы сформировать DOCX.</div>
+  {% endif %}
+
+  <h2>Исходный текст</h2>
+  <pre class="box info" style="white-space: pre-wrap;">{{ raw_text }}</pre>
+
+  <a class="btn secondary" href="/">← Изменить</a>
+{% endblock %}

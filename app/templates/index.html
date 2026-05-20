@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Самофотография рабочего дня{% endblock %}
+{% block content %}
+  <h1>Самофотография рабочего дня</h1>
+
+  <form method="post" action="/preview">
+    <label for="report_date">Дата отчёта</label>
+    <input type="date" id="report_date" name="report_date" value="{{ report_date }}" required>
+
+    <label for="raw_text">Текст отчёта</label>
+    <textarea id="raw_text" name="raw_text" placeholder="09:00-10:30 - Написание тестов Playwright&#10;10:30-11:00 - Дейли Общий функционал&#10;11:00-14:00 - Отладка тестов&#10;14:00-15:00 - Обед&#10;15:00-18:00 - Доработка тестов" required>{{ raw_text or "" }}</textarea>
+
+    <button type="submit">Проверить</button>
+  </form>
+
+  <p class="muted">
+    Формат строки: <code>09:00-10:30 - описание</code>.
+    Поддерживаются тире <code>-</code>, <code>–</code>, <code>—</code>.
+    Строка с обедом — со словом «обед».
+  </p>
+{% endblock %}

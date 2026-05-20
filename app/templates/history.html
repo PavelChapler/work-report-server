@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}История отчётов{% endblock %}
+{% block content %}
+  <h1>История отчётов</h1>
+
+  {% if not reports %}
+    <p class="muted">Пока нет ни одного отчёта.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr>
+        <th>Дата</th><th>Статус</th><th>Создан</th><th>Отправлен</th><th>Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+      <tr>
+        <td>{{ disp(r["report_date"]) }}</td>
+        <td>
+          {{ status_ru.get(r["status"], r["status"]) }}
+          {% if r["status"] == "send_error" and r["last_error"] %}
+            <div class="muted">{{ r["last_error"] }}</div>
+          {% endif %}
+        </td>
+        <td>{{ r["created_at"] }}</td>
+        <td>{{ r["sent_at"] or "—" }}</td>
+        <td>
+          {% if r["docx_path"] %}
+            <a href="/download/{{ r['id'] }}">DOCX</a>
+          {% endif %}
+          {% if r["status"] in ("send_error", "send_pending") %}
+            <form method="post" action="/retry-send/{{ r['id'] }}"
+                  style="display:inline; width:auto;">
+              <button type="submit"
+                      style="width:auto; padding:6px 10px; margin:0; font-size:13px;">
+                Повторить
+              </button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <a class="btn secondary" href="/">← Новый отчёт</a>
+{% endblock %}
