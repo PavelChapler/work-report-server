@@ -3,6 +3,7 @@ import datetime
 import io
 import logging
 from contextlib import asynccontextmanager
+from urllib.parse import quote
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import (
@@ -76,8 +77,23 @@ def _process(raw_text: str):
 
 
 def _safe_name(report_date: str) -> str:
+    """Имя файла для хранения в OUTPUT_DIR (с временной меткой для уникальности)."""
     stamp = datetime.datetime.now().strftime("%H%M%S")
-    return f"report_{report_date}_{stamp}.docx"
+    return f"{docx_generator.report_filename(report_date)}_{stamp}.docx"
+
+
+def _download_name(report_date: str) -> str:
+    """Имя файла для выдачи браузеру (без временной метки)."""
+    return f"{docx_generator.report_filename(report_date)}.docx"
+
+
+def _content_disposition(filename: str) -> str:
+    """RFC 5987: безопасно прокидывает не-ASCII (кириллицу) в заголовок."""
+    try:
+        filename.encode("ascii")
+        return f'attachment; filename="{filename}"'
+    except UnicodeEncodeError:
+        return f"attachment; filename*=UTF-8''{quote(filename, safe='')}"
 
 
 # ---------- Авторизация ----------
@@ -168,11 +184,11 @@ def generate(
 
     doc = docx_generator.build_document(report_date, result)
     data = docx_generator.to_bytes(doc)
-    filename = f"report_{report_date}.docx"
+    filename = _download_name(report_date)
     return StreamingResponse(
         io.BytesIO(data),
         media_type=DOCX_MEDIA,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={"Content-Disposition": _content_disposition(filename)},
     )
 
 
@@ -279,7 +295,7 @@ def download(report_id: int):
     return FileResponse(
         row["docx_path"],
         media_type=DOCX_MEDIA,
-        filename=f"report_{row['report_date']}.docx",
+        filename=_download_name(row["report_date"]),
     )
 
 

@@ -48,6 +48,12 @@ SUBJECT_TEMPLATE = _env(
     "MAIL_SUBJECT_TEMPLATE", default="Отчёт за {date} — Караваев П.А."
 )
 
+# Шаблон имени DOCX-файла. Плейсхолдер {date} -> дата в формате дд.мм.гггг.
+REPORT_FILENAME_TEMPLATE = os.getenv(
+    "REPORT_FILENAME_TEMPLATE",
+    "Самофотография_рабочего_дня_Караваев_{date}",
+)
+
 # --- Приложение ---
 APP_PASSWORD = os.getenv("APP_PASSWORD", "")
 DATA_DIR = Path(os.getenv("DATA_DIR", "./data"))
